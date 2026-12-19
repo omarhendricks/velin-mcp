@@ -2,7 +2,7 @@
 
 Remote Streamable HTTP MCP server for [VELIN (velin.72agi.com)](https://velin.72agi.com) — generate 1K–8K AI images & video with 54 models (Nano Banana 3, GPT Image 2.6, Midjourney v9) in Claude Code, Cursor & Codex.
 
-- **MCP endpoint:** `https://72agi.com/mcp` (Streamable HTTP, remote — nothing to install locally)
+- **MCP endpoint:** `https://velin.72agi.com/mcp` (Streamable HTTP, remote — nothing to install locally)
 - **Pricing:** pay-per-use, flat **$0.010–$0.037 per image** across 54 models
 - **Failed generations cost $0** — you are only charged for successful results
 - **Homepage / setup guide:** https://velin.72agi.com/ai-connect.html
@@ -10,7 +10,7 @@ Remote Streamable HTTP MCP server for [VELIN (velin.72agi.com)](https://velin.72
 ## Claude Code
 
 ```bash
-claude mcp add --transport http velin https://72agi.com/mcp
+claude mcp add --transport http velin https://velin.72agi.com/mcp
 ```
 
 Then ask Claude Code to generate an image, e.g. *"Use velin to generate a product photo of a ceramic mug on a marble table, 4K."*
@@ -23,7 +23,7 @@ Add to `.cursor/mcp.json` (or Cursor Settings → MCP):
 {
   "mcpServers": {
     "velin": {
-      "url": "https://72agi.com/mcp"
+      "url": "https://velin.72agi.com/mcp"
     }
   }
 }
@@ -31,7 +31,7 @@ Add to `.cursor/mcp.json` (or Cursor Settings → MCP):
 
 ## Codex and other MCP clients
 
-Point any Streamable HTTP MCP client at `https://72agi.com/mcp`. If your client asks for a transport type, choose **Streamable HTTP** (not SSE / stdio).
+Point any Streamable HTTP MCP client at `https://velin.72agi.com/mcp`. If your client asks for a transport type, choose **Streamable HTTP** (not SSE / stdio).
 
 ## Models & pricing
 
