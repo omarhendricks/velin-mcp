@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "velin": {
+      "url": "https://velin.72agi.com/mcp",
+      "headers": {
+        "Authorization": "Bearer vlk_YOUR_API_KEY"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "VELIN Batch Image Generation ($0.010/image)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://velin.72agi.com/api/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer vlk_YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"image2.5-mid\",\n  \"prompt\": \"{{ $json.prompt }}\",\n  \"resolution\": \"4K\",\n  \"aspect_ratio\": \"16:9\"\n}"
+      },
+      "id": "velin-submit",
+      "name": "VELIN Submit Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "amount": 12,
+        "unit": "seconds"
+      },
+      "id": "velin-wait",
+      "name": "Wait 12s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://velin.72agi.com/api/jobs/{{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer vlk_YOUR_API_KEY"
+            }
+          ]
+        }
+      },
+      "id": "velin-poll",
+      "name": "VELIN Poll Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "VELIN Submit Job": { "main": [[{ "node": "Wait 12s", "type": "main", "index": 0 }]] },
+    "Wait 12s": { "main": [[{ "node": "VELIN Poll Result", "type": "main", "index": 0 }]] }
+  }
+}
