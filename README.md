@@ -4,6 +4,8 @@
 [![MCP](https://img.shields.io/badge/Protocol-Streamable%20HTTP%20MCP-1d1d1b?style=flat-square)](https://velin.72agi.com/api/openclaw.html)
 [![Models](https://img.shields.io/badge/Live%20Models-80%2B-22c55e?style=flat-square&labelColor=1d1d1b)](https://velin.72agi.com/models.html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-omarhendricks-velin-mcp-ca3e4942/badge.svg)](https://www.tensorblock.co/mcp/servers/github-omarhendricks-velin-mcp-ca3e4942)
+
 
 One Bearer API key (`vlk_...`) + one **Streamable HTTP MCP server** for **80+ live AI image, video, 3D, and music models** — including **Midjourney v9 Stable**, **Nano Banana 3**, **GPT Image 2.6**, **Seedance 2.6**, **Kling 4.5**, **Wan 3**, **Suno V6.1**, **Google Lyria 4**, and **Tripo3D**.
 
