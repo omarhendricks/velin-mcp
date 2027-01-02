@@ -2,7 +2,7 @@
 
 pip install openai
 export VELIN_API_KEY="vlk_YOUR_KEY"
-python examples/python/openai_sdk_dropin.py
+python openai_sdk_dropin.py
 """
 import os
 from openai import OpenAI
