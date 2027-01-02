@@ -22,7 +22,10 @@
       "name": "VELIN Submit Job",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,12 +36,15 @@
       "name": "Wait 12s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [460, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://velin.72agi.com/api/jobs/{{ $json.id }}",
+        "url": "=https://velin.72agi.com/api/task/{{ $json.id }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -53,11 +59,34 @@
       "name": "VELIN Poll Result",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
     }
   ],
   "connections": {
-    "VELIN Submit Job": { "main": [[{ "node": "Wait 12s", "type": "main", "index": 0 }]] },
-    "Wait 12s": { "main": [[{ "node": "VELIN Poll Result", "type": "main", "index": 0 }]] }
+    "VELIN Submit Job": {
+      "main": [
+        [
+          {
+            "node": "Wait 12s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 12s": {
+      "main": [
+        [
+          {
+            "node": "VELIN Poll Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   }
 }
