@@ -1,38 +1,69 @@
 // VELIN Node.js quickstart (Node 18+ built-in fetch, zero dependencies)
-// Usage: VELIN_API_KEY=vlk_YOUR_KEY node examples/node/generate.mjs
+// Standard contract: POST /api/generate -> HTTP 202 { id } -> GET /api/task/{id} -> read .url
+// Offline Python starter: https://velin.72agi.com/api/midjourney.html#v9-python
+// Usage:
+//   node generate.mjs                       # Offline preview (default, no charge)
+//   VELIN_API_KEY=vlk_... node generate.mjs --paid
 
 const API = "https://velin.72agi.com";
-const KEY = process.env.VELIN_API_KEY || "vlk_YOUR_KEY";
-const HEADERS = {
-  Authorization: `Bearer ${KEY}`,
-  "Content-Type": "application/json",
+const PAID = process.argv.includes("--paid");
+
+const DEFAULT_PAYLOAD = {
+  model: "midjourney-v9", // Standard 4-image grid: 1K ¥0.60, 2K ¥0.72
+  prompt: "A glass cabin on a rocky coast at blue hour",
+  size: "16:9",
+  resolution: "1K",
+  mj_raw: true,
+  mj_exp: 25,
 };
 
-async function generate({ model = "midjourney-v9-gugu", prompt, resolution = "1K", aspect_ratio = "16:9" }) {
+async function generate(payload, apiKey) {
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+  };
   const submit = await fetch(`${API}/api/generate`, {
     method: "POST",
-    headers: HEADERS,
-    body: JSON.stringify({ model, prompt, resolution, aspect_ratio }),
+    headers,
+    body: JSON.stringify(payload),
   });
-  const job = await submit.json();
-  if (!job.id) throw new Error(`Submit failed: ${JSON.stringify(job)}`);
-
-  while (true) {
-    await new Promise((r) => setTimeout(r, 4000));
-    const poll = await fetch(`${API}/api/jobs/${job.id}`, { headers: HEADERS });
-    const data = await poll.json();
-    if (["done", "succeeded", "failed"].includes(data.status)) return data;
+  if (submit.status !== 202) {
+    throw new Error(`Expected HTTP 202, got ${submit.status}: ${await submit.text()}`);
   }
+  const job = await submit.json();
+  if (!job.id || !/^[A-Za-z0-9_-]{1,160}$/.test(String(job.id))) {
+    throw new Error(`Missing or invalid task ID: ${JSON.stringify(job)}`);
+  }
+
+  for (let i = 0; i < 120; i++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    const poll = await fetch(`${API}/api/task/${job.id}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!poll.ok) throw new Error(`Poll HTTP ${poll.status}`);
+    const data = await poll.json();
+    if (data.status === "succeeded") {
+      const url = String(data.url || "");
+      return {
+        ...data,
+        url: url.startsWith("/outputs/") ? `${API}${url}` : url,
+      };
+    }
+    if (["failed", "expired"].includes(data.status)) {
+      throw new Error(`Task ${job.id} ${data.status} (failed runs refund $0): ${data.error || ""}`);
+    }
+  }
+  throw new Error(`Timed out polling GET ${API}/api/task/${job.id}`);
 }
 
-if (KEY === "vlk_YOUR_KEY") {
-  console.log("Set VELIN_API_KEY=vlk_... to run a live generation.");
+if (!PAID) {
+  console.log("Offline preview (no network call, no charge).");
+  console.log(`POST ${API}/api/generate (expect HTTP 202 -> save id)`);
+  console.log(JSON.stringify(DEFAULT_PAYLOAD, null, 2));
+  console.log(`Poll: GET ${API}/api/task/{id} -> read .url when status === "succeeded"`);
 } else {
-  const result = await generate({
-    model: "midjourney-v9-gugu",
-    prompt: "Cinematic editorial shot of a watchmaker at a sunlit wooden workbench --raw --s 200",
-    resolution: "1K",
-    aspect_ratio: "16:9",
-  });
+  const key = (process.env.VELIN_API_KEY || "").trim();
+  if (!key) throw new Error("Set VELIN_API_KEY=vlk_... before using --paid");
+  const result = await generate(DEFAULT_PAYLOAD, key);
   console.log(JSON.stringify(result, null, 2));
 }
